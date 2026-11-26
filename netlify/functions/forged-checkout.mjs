@@ -3,8 +3,10 @@ const products = {
  sedan:{name:"Full sedan tint",price:19900,tint:true},
  suv:{name:"Full-size / SUV tint",price:24900,tint:true},
  strip:{name:"Windshield sun strip",price:1900},
- regular:{name:"Regular oil change",price:4995},
- synthetic:{name:"Full synthetic oil change",price:5995}
+ mommin:{name:"Mommin’ Ain’t Easy Interior Clean",price:9900},
+ baby:{name:"Baby G Interior Clean",price:3999},
+ reset:{name:"Full Ride Reset — oil change up to 6 quarts, signature interior clean, winter inspection and vehicle health report",price:17500},
+ fleet:{name:"Family Fleet Bundle"}
 };
 export default async function(req) {
  const reply=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
@@ -16,7 +18,7 @@ export default async function(req) {
  if(!token) return reply({error:"Sandbox credentials not configured"},503);
  try {
  const {items,key}=await req.json();
- if(!Array.isArray(items)||!items.length||items.length>6||typeof key!=="string"||!/^[a-f0-9-]{36}$/.test(key))return reply({error:"Invalid cart"},400);
+ if(!Array.isArray(items)||!items.length||items.length>9||typeof key!=="string"||!/^[a-f0-9-]{36}$/.test(key))return reply({error:"Invalid cart"},400);
  const headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"};
  const base="https://connect.squareupsandbox.com/v2";
  const loc=await fetch(base+"/locations",{headers});
@@ -26,8 +28,15 @@ export default async function(req) {
  if(!loc.ok||!location)return reply({error:"Sandbox location needs configuration"},503);
  const seen=new Set();const line_items=[];
  for(const item of items){
- if(!Object.hasOwn(products,item.id)||seen.has(item.id)||!Number.isInteger(item.qty)||item.qty<1||item.qty>5)return reply({error:"Invalid item"},400);
+ if(!item||!Object.hasOwn(products,item.id)||seen.has(item.id)||!Number.isInteger(item.qty)||item.qty<1||item.qty>20)return reply({error:"Invalid item"},400);
  seen.add(item.id);const p=products[item.id];
+ if(item.id==="fleet"){
+ const {regular,synthetic}=item;
+ if(!Number.isInteger(regular)||!Number.isInteger(synthetic)||regular<0||synthetic<0||regular+synthetic<2||regular+synthetic>20||item.qty!==1)return reply({error:"Choose at least two household vehicles"},400);
+ const amount=regular*4995+synthetic*5995-Math.floor((regular+synthetic)/2)*2000;
+ line_items.push({name:"Family Fleet — "+regular+" regular / "+synthetic+" synthetic; winter inspection and vehicle health report for each vehicle",quantity:"1",base_price_money:{amount,currency:"USD"}});continue;
+ }
+ if(item.qty>5)return reply({error:"Invalid quantity"},400);
  if(p.tint&&!["5%","20%","35%","Choose later"].includes(item.shade))return reply({error:"Invalid tint selection"},400);
  line_items.push({name:p.name+(p.tint?" - "+item.shade+" (includes free sun strip)":""),quantity:String(item.qty),base_price_money:{amount:p.price,currency:"USD"}});
  }
