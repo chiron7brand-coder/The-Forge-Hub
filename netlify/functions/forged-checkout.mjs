@@ -9,6 +9,7 @@ const products = {
 export default async function(req) {
  const reply=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
  if(req.method!=="POST") return reply({error:"Method not allowed"},405);
+ const now=Date.now(); if(now<Date.parse("2026-11-27T09:00:00-06:00")||now>=Date.parse("2026-11-27T17:00:00-06:00"))return reply({error:"Forged Friday checkout is open November 27, 9 AM–5 PM CST only"},403);
  // Sandbox only until location, taxes, payment verification and redemption are tested.
  if(Netlify.env.get("SQUARE_ENVIRONMENT")!=="sandbox") return reply({error:"Checkout is not enabled"},503);
  const token=Netlify.env.get("SQUARE_SANDBOX_ACCESS_TOKEN");
