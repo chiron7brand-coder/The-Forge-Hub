@@ -1,5 +1,6 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 [build]
+  command = """python3 -c 'import zipfile; from pathlib import Path; z=zipfile.ZipFile("Forged_Friday_Commerce_Build.zip"); names=["storefront/index.html","storefront/products.js"]+["storefront/art/"+x+".webp" for x in ["logo","front","sedan","suv","strip","mommin","baby","fleet","reset","rear"]]; [(Path(n).parent.mkdir(parents=True,exist_ok=True),Path(n).write_bytes(z.read(n))) for n in names]; p=Path("storefront/index.html"); s=p.read_text(); s=s.replace("Online checkout availability is subject to payment-system verification.","Secure Square checkout. Keep your Square receipt and contact Woods Garage to arrange your manually issued service certificate."); s=s.replace("Email for certificates","Email for purchase"); s=s.replace("Gift recipient (optional)","Gift recipient (optional — confirm with Woods Garage)"); p.write_text(s)'"""
   publish = "storefront"
 [functions]
   directory = "netlify/functions"
