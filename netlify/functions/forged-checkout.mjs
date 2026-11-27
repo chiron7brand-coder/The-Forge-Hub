@@ -11,7 +11,7 @@ const products = {
 export default async function(req) {
  const reply=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store"}});
  if(req.method!=="POST") return reply({error:"Method not allowed"},405);
- const now=Date.now(); if(now<Date.parse("2026-11-27T09:00:00-06:00")||now>=Date.parse("2026-11-27T17:00:00-06:00"))return reply({error:"Forged Friday checkout is open November 27, 9 AM–5 PM CST only"},403);
+ const now=Date.now(); if(now<Date.parse("2026-11-27T00:00:00-06:00")||now>=Date.parse("2026-11-27T17:00:00-06:00"))return reply({error:"Forged Friday checkout closes November 27 at 5 PM CST"},403);
  const mode=Netlify.env.get("SQUARE_ENVIRONMENT");
  if(mode!=="production"||Netlify.env.get("FORGE_LIVE_APPROVED")!=="yes") return reply({error:"Online payment is not enabled. Call or text 815.616.9909 to purchase."},503);
  const token=Netlify.env.get("SQUARE_ACCESS_TOKEN");
