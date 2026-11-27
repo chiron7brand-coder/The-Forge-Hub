@@ -40,7 +40,7 @@ export default async function(req) {
  if(p.tint&&!["5%","20%","35%","Choose later"].includes(item.shade))return reply({error:"Invalid tint selection"},400);
  line_items.push({name:p.name+(p.tint?" - "+item.shade+" (includes free sun strip)":""),quantity:String(item.qty),base_price_money:{amount:p.price,currency:"USD"}});
  }
- const res=await fetch(base+"/online-checkout/payment-links",{method:"POST",headers,body:JSON.stringify({idempotency_key:key,order:{location_id:location.id,line_items},checkout_options:{redirect_url:"https://incandescent-torrone-e2b5ec.netlify.app/confirmation.html"}})});
+ const res=await fetch(base+"/online-checkout/payment-links",{method:"POST",headers,body:JSON.stringify({idempotency_key:key,order:{location_id:location.id,line_items},checkout_options:{redirect_url:"https://woodsgarage-forgedfriday.netlify.app/confirmation.html"}})});
  const out=await res.json();
  if(!res.ok||!out.payment_link?.url)return reply({error:"Square checkout unavailable. Call or text 815.616.9909."},502);
  return reply({url:out.payment_link.url});
